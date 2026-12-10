@@ -23,9 +23,9 @@ body{
   font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
   font-size:16px; line-height:1.75; -webkit-text-size-adjust:100%;
 }
-.wrap{max-width:640px;margin:0 auto;padding:20px 18px 40px}
-h1{font-size:30px;line-height:1.2;margin:14px 0 6px;font-weight:700;letter-spacing:-.02em}
-h2{font-size:19px;margin:26px 0 8px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 44px}
+h1{font-size:28px;line-height:1.2;margin:10px 0 6px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:18px;margin:22px 0 8px}
 p{margin:0 0 12px}
 .muted{color:var(--ink2);font-size:14px}
 .small{color:var(--ink3);font-size:13px}
@@ -34,10 +34,10 @@ p{margin:0 0 12px}
   background:var(--ink);color:#fdfcfb;font:inherit;font-size:17px;font-weight:600;cursor:pointer;
 }
 .btn:active{opacity:.85}
-.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 16px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}
 .chip{
   border:1px solid var(--hair);background:var(--page);color:var(--ink);border-radius:999px;
-  padding:11px 4px;font:inherit;font-size:14px;cursor:pointer;min-height:46px;
+  padding:13px 6px;font:inherit;font-size:15.5px;cursor:pointer;min-height:50px;
 }
 .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 .card{background:var(--sand);border-radius:16px;padding:14px 16px;margin:14px 0}
@@ -47,13 +47,14 @@ p{margin:0 0 12px}
 .head h1{font-size:22px;margin:0}
 .head .brand{font-size:20px;font-weight:700}
 /* المحادثة */
-#log{display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:56vh;overflow-y:auto;
-  padding:12px 2px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);scroll-behavior:smooth}
+#v-chat:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+#log{display:flex;flex-direction:column;gap:10px;flex:1;min-height:180px;overflow-y:auto;
+  padding:14px 2px 10px;scroll-behavior:smooth}
 .row{display:flex}
 .row.me{justify-content:flex-end}
-.b{max-width:88%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.b{max-width:88%;padding:12px 15px;border-radius:20px;font-size:16.5px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .b.you{background:var(--sand);border-end-start-radius:6px}
-.b.me{background:#c0e1dc;border-end-end-radius:6px}
+.b.me{background:#d3ebe4;border-end-end-radius:6px}
 .b.crisis{background:var(--redwash);border:1px solid #f3b6ba}
 .typing{display:inline-flex;gap:5px;padding:15px}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--ink3);animation:bl 1.1s infinite}
@@ -62,14 +63,14 @@ p{margin:0 0 12px}
 @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.5}}
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
-.compose{display:flex;gap:8px;align-items:flex-end;padding-top:12px}
-textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.6;padding:12px 14px;
-  border:1px solid var(--hair);border-radius:14px;background:var(--page);color:var(--ink)}
+.compose{display:flex;gap:8px;align-items:flex-end;padding-top:10px}
+textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16.5px;line-height:1.5;padding:13px 15px;
+  border:1px solid #ddd8d2;border-radius:16px;background:#fff;color:var(--ink);min-height:52px}
 textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
-.send{flex:0 0 auto;border:0;border-radius:14px;padding:0 18px;min-height:50px;background:var(--ink);
-  color:#fdfcfb;font:inherit;font-size:16px;cursor:pointer}
+.send{flex:0 0 auto;border:0;border-radius:16px;padding:0 20px;min-height:52px;background:var(--ink);
+  color:#fdfcfb;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .send:disabled{opacity:.35}
-.foot{margin-top:10px;font-size:12.5px;line-height:1.7;color:var(--ink3)}
+.foot{margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
 /* الأرقام */
 .num{display:block;text-decoration:none;color:var(--ink);background:var(--sand);border:1px solid var(--hair);
   border-radius:16px;padding:14px 16px;margin:10px 0}
@@ -92,6 +93,8 @@ textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
 .d-عادي{background:#eae9ea}.d-كويس{background:var(--teal)}
 [hidden]{display:none!important}
 
+.headbtn{font:inherit;font-size:14px;color:var(--ink2);background:var(--sand);border:1px solid var(--hair);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.headbtn#to-crisis{color:#b8323c;background:#fdeced;border-color:#f3d3d5}
 .authbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 14px 0;max-width:560px;margin:0 auto;font-size:13px;color:#6b6b6b}
 .authbar b{font-weight:600;color:#3d3d3d}
 .authbar button{font:inherit;background:none;border:1px solid #e6e2dd;border-radius:999px;padding:6px 12px;color:#3d3d3d}
@@ -117,22 +120,22 @@ textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
 
   <section id="v-start">
     <h1>فضفضة</h1>
-    <p class="muted">مكان تحكي فيه اللي جواك، وأنا أسمعك وأسألك. مش دكتور، بس مش هحكم عليك.</p>
+    <p class="muted" style="font-size:16.5px">مكان تحكي فيه اللي جواك. أنا مش دكتور، بس مش هحكم عليك.</p>
     <h2>إزاي حاسس دلوقتي؟</h2>
     <div class="chips" id="moods"></div>
     <button class="btn" id="go">ابدأ</button>
     <div class="card" style="border-color:#f0d9d9;background:#fff8f6">
-      <p style="margin:0;font-size:15px;line-height:1.7"><b>حكاياتك بتتسجل، والتطبيق بيتابع الحالات اللي محتاجة مساعدة.</b> يعني اللي بتقوله بيتحفظ على حسابك، وفريق التطبيق يقدر يشوفه لو حسّ إنك محتاج مساعدة. تقدر تمسح أي حكاية في أي وقت.</p>
+      <p style="margin:0;font-size:15px;line-height:1.75"><b>حكاياتك بتتسجل، والتطبيق بيتابع الحالات اللي محتاجة مساعدة.</b> اللي بتقوله بيتحفظ على حسابك، وفريق التطبيق يقدر يشوفه لو حسّ إنك محتاج مساعدة. تقدر تمسح أي حكاية في أي وقت.</p>
     </div>
-    <p class="small">فضفضة مش بديل عن دكتور نفسي، ومش بيشخّص مرض ولا بيوصف دوا. لو حاسس إنك في خطر، <button class="link" data-go="crisis" style="padding:0;font-size:13px">في أرقام هنا</button> بتوصل لحد حقيقي.</p>
+    <p class="small" style="font-size:13.5px;line-height:1.8">فضفضة مش بديل عن دكتور نفسي، ومش بيشخّص ولا بيوصف دوا. لو حاسس إنك في خطر، <button class="link" data-go="crisis" style="padding:0;font-size:13.5px;text-decoration:none;border-bottom:1px solid var(--ink3)">في أرقام هنا</button> بتوصل لحد حقيقي.</p>
   </section>
 
   <section id="v-chat" hidden>
     <div class="head">
       <span class="brand">فضفضة</span>
       <span>
-        <button class="link" id="to-journal">حكاياتي</button>
-        <button class="link" id="to-crisis" style="color:var(--red)">لو في خطر</button>
+        <button class="headbtn" id="to-journal">حكاياتي</button>
+        <button class="headbtn" id="to-crisis">لو في خطر</button>
       </span>
     </div>
     <div id="log" aria-live="polite"></div>
@@ -141,7 +144,7 @@ textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
       <textarea id="input" rows="2" placeholder="اكتب اللي جواك…" aria-label="اكتب اللي جواك"></textarea>
       <button class="send" id="send" disabled>ابعت</button>
     </div>
-    <p class="foot">ده مش بديل عن دكتور، ومش بيشخّص ولا بيوصف دوا. لو في خطر، اضغط «لو في خطر» فوق.</p>
+    <p class="foot">ده مش بديل عن دكتور. لو في خطر، اضغط «لو في خطر» فوق.</p>
   </section>
 
   <section id="v-journal" hidden>
@@ -167,14 +170,14 @@ textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
   </section>
 
 </div>
-<script src="engine.js?v=12"></script>
-<script src="mind.js?v=12"></script>
-<script src="supa.js?v=12"></script>
-<script src="cloud.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="pwa.js?v=12"></script>
-<script src="audio.js?v=2"></script>
-<script src="music.js?v=1"></script>
-<script src="games.js?v=1"></script>
+<script src="engine.js?v=13"></script>
+<script src="mind.js?v=13"></script>
+<script src="supa.js?v=13"></script>
+<script src="cloud.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="pwa.js?v=13"></script>
+<script src="audio.js?v=3"></script>
+<script src="music.js?v=2"></script>
+<script src="games.js?v=2"></script>
 </body>
 </html>
