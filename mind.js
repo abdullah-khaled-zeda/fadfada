@@ -48,6 +48,10 @@
   ];
   function explicitEmos(text) {
     var t = N(text), out = [];
+    // نفي الإحساس بيتقلب: «مش مبسوط» مش راحة
+    if (/(مش|غير)\s+(مبسوط|مرتاح|فرحان|كويس)/.test(t)) out.push('حزن');
+    if (/(مش|غير)\s+قادر\s+انام|مش\s+مرتاح\s+في\s+نومي/.test(t) && out.indexOf('تعب') < 0) out.push('تعب');
+    if (out.length) return out;
     EMO.forEach(function (e) {
       for (var j = 0; j < e.w.length; j++) if (t.indexOf(N(e.w[j])) >= 0) { out.push(e.k); return; }
     });
@@ -134,6 +138,43 @@
     { id: 'risk', ask: function () { return ['سؤال مباشر ومهم، ومش هلف حوله: فيه وقت حسيت إنك عايز تأذي نفسك؟']; } }
   ];
 
+  var TOPICS = [
+    { id: 'شغل', re: /(شغل|مدير|شركه|زمايلي|مرتب|عميل|مشروع|اجتماع|شيفت)/, line: 'والشغل لما ياخد أكتر من اللي بيديه، بيتهد الواحد.', label: 'الشغل' },
+    { id: 'أهل', re: /(بابا|ماما|ابويا|امي|اخويا|اختي|اهلي|البيت|ابن عمي|ابن خالتي)/, line: 'وكلام أهل البيت بيلزق في الواحد أكتر من أي حد.', label: 'أهل البيت' },
+    { id: 'صحاب', re: /(صاحبي|صاحبتي|صحابي|اصحابي|زميلي)/, line: 'ولما الصاحب يخيب، بيوجع أكتر من الغريب.', label: 'الصحاب' },
+    { id: 'حب', re: /(خطيبتي|خطيبي|مراتي|جوزي|حبيبي|حب)/, line: 'والحكاية مع حد قريب من القلب بتاخد أكتر من حقها.', label: 'الحب' },
+    { id: 'فلوس', re: /(فلوس|مصاريف|قرض|مرتب|ايجار|قسط)/, line: 'والفلوس لما تبقى هي المشكلة، كل حاجة بتبان أتقل.', label: 'الفلوس' },
+    { id: 'دراسه', re: /(دراسه|جامعه|امتحان|مذاكره|كليه|ثانويه)/, line: 'والدراسة لما تضغط، بتوكل اليوم كله.', label: 'الدراسة' },
+    { id: 'جسم', re: /(نوم|اكل|جسمي|صداع|تعبان|مرض)/, line: 'والجسم بيقول كفايته قبل الدماغ ما تقول.', label: 'الجسم' }
+  ];
+  function topicOf(text) {
+    var t = N(text);
+    for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].re.test(t)) return TOPICS[i];
+    return null;
+  }
+  var OBS = {
+    'زهق': ['الزهق مش حاجة صغيرة، ده تعب من نفس الحكاية كل يوم.'],
+    'خوف': ['الخوف بيلزق في الجسم، مش في الكلام بس.'],
+    'ذنب': ['الذنب بيوجع حتى لو إنت مش غلطان.'],
+    'حزن': ['الحزن مش محتاج سبب كبير عشان يوجع.'],
+    'غضب': ['وتحت الغضب عادةً حاجة مظلومة.'],
+    'كسوف': ['الكسوف بيقعد جواك بعد ما الموقف يخلص.'],
+    'قهر': ['والقهر أصعب لما مفيش حد شايف.'],
+    'وحدة': ['الوحدة اللي وسط الناس أصعب من الوحدة لوحدك.'],
+    'تعب': ['اللي إنت فيه استنزاف، مش دلع ولا كسل.'],
+    'انكسار': ['الانكسار تقيل على القلب، وبياخد وقت.'],
+    'ارتياح': ['والراحة محتاجة حد يحافظ عليها.'],
+    'حيرة': ['ولما مفيش طريق واضح، كل حاجة بتبان تقيلة.']
+  };
+  function wordsOf(t) { return N(t).split(' ').filter(Boolean); }
+  function parrots(out, text) {
+    var a = wordsOf(text), b = ' ' + N(out) + ' ';
+    if (a.length < 5) return false;
+    for (var i = 0; i + 5 <= a.length; i++) {
+      if (b.indexOf(' ' + a.slice(i, i + 5).join(' ') + ' ') >= 0) return true;
+    }
+    return false;
+  }
   function rot(list, used, key) {
     for (var i = 0; i < list.length; i++) if (!used[key + list[i]]) { used[key + list[i]] = 1; return list[i]; }
     return null;
@@ -179,35 +220,32 @@
   }
 
   function reflect(st, text, emos, sit, prevEmo) {
-    var used = st.used, newEmo = emos.length ? emos[0] : null;
-    if (st.hiddenEmo && newEmo === st.hiddenEmo && sit) {
-      var h = rot(['«' + sit + '» — كلمة «عادي» دي ساعات بتخبي تعب أكتر من أي كلام.',
-        '«' + sit + '». اليوم اللي مفيش فيه حاجة بيكون ساعات أتقل من اللي فيه مشكلة.'], used, 'rh');
-      if (h) return h;
-    }
-    if (newEmo && prevEmo && newEmo !== prevEmo) {
-      var ch = rot(['قبل شوية كنت بتقول ' + prevEmo + '، ودلوقتي ' + newEmo + '.',
-        'إحساسك اتغير من ' + prevEmo + ' لـ' + newEmo + '.'], used, 'rc');
+    var used = st.used;
+    var emo = emos.length ? emos[0] : null;          // إحساس الرسالة دي بس، مش القديم
+    var tp = topicOf(text);
+    var pl = personOf(text) ? plabel(st.facts.who) : null;
+    if (!emo && !tp && !pl) return null;             // مفيش حاجة جديدة: نسأل على طول
+
+    if (emo && prevEmo && emo !== prevEmo) {
+      var ch = rot(['الإحساس في كلامك اتغير من ' + prevEmo + ' لـ' + emo + '.',
+        'لما بدأت كنت ' + prevEmo + '، ودلوقتي باين فيك ' + emo + '.'], used, 'rc');
       if (ch) return ch;
     }
-    if (sit && newEmo && newEmo !== prevEmo) {
-      var line = EMO_LINE[newEmo];
-      var r = rot(['«' + sit + '» — ' + line[0] + '، وده باين في كلامك.',
-        'يعني «' + sit + '». ' + line[1] + '.',
-        '«' + sit + '» — و' + line[0] + ' حقيقي.'], used, 're');
-      if (r) return r;
+    if (pl && emo && /(كسوف|قهر|غضب|حزن|ذنب)/.test(emo)) {
+      var pw = rot(['ولما الحكاية تكون مع ' + pl + '، بتبان أتقل.',
+        'وكونها من ' + pl + ' بالذات بتفرق كتير.'], used, 'rp');
+      if (pw) return pw;
     }
-    if (sit) {
-      var q = rot(['«' + sit + '» — سامعك.', 'يعني «' + sit + '».', '«' + sit + '».',
-        'سامع «' + sit + '».', '«' + sit + '» — الكلام ده واصلني.', '«' + sit + '» — وده مش كلام سهل تقوله.',
-        '«' + sit + '».', 'فاهم. «' + sit + '».', '«' + sit + '» — ماشي، وصلني.',
-        '«' + sit + '». خد وقتك، أنا معاك.'], used, 'rq');
-      if (q) return q;
+    if (emo && OBS[emo]) {
+      var o = rot([OBS[emo][0]], used, 'ro:' + emo);
+      if (o) return o;
     }
-    if (newEmo) {
-      var e = rot(['واضح إن جواك ' + newEmo + ' دلوقتي.', 'سامع ' + newEmo + ' في كلامك.'], used, 're2');
-      if (e) return e;
+    if (tp) {
+      var t2 = rot([tp.line], used, 'rt:' + tp.id);
+      if (t2) return t2;
     }
+    if (emo) return rot(['واضح إن جواك ' + emo + ' دلوقتي.', 'فيه ' + emo + ' واضح في كلامك.'], used, 're3');
+    if (pl) return rot(['الحكاية مع ' + pl + ' باينة إنها واخدة منك.'], used, 'rp2');
     return null;
   }
 
@@ -250,15 +288,16 @@
 
   function summarize(st) {
     var f = st.facts, p = st.picture, bits = [];
-    if (f.what) bits.push('«' + trim(f.what, 8) + '»');
-    if (f.who) bits.push('مع ' + plabel(f.who));
+    var tp = st.topic;
+    bits.push(tp ? ('الضغط اللي جاي من ' + tp.label + ' واخد منك كتير') : 'اللي إنت فيه واخد منك كتير');
     if (st.emos.length) bits.push('وإن جواك ' + st.emos[st.emos.length - 1]);
     if (p.intensity) bits.push('وإن شدته ' + p.intensity + ' من ١٠');
     if (p.sleep && p.sleep !== 'مش متأثر') bits.push('ونومك متأثر');
-    if (p.daily && p.daily !== 'مش متأثر') bits.push('وشغلك/دراستك متأثرين');
+    if (p.daily && p.daily !== 'مش متأثر') bits.push('والشغل ماشي بالعافية');
+    if (f.who) bits.push('وإن الحكاية كلها مع ' + plabel(f.who));
     var body = bits.join('، ');
     return rot(['خليني أقول اللي فهمته: ' + body + '. صح كده؟',
-      'أفهم من كلامك: ' + body + '. قريب من اللي حاسس بيه؟'], st.used, 's') || ('اللي فهمته: ' + body + '. صح كده؟');
+      'أفهم من كلامك: ' + body + '. قريب كده؟'], st.used, 's') || ('اللي فهمته: ' + body + '. صح كده؟');
   }
 
   function needsDoctor(st) {
@@ -301,11 +340,10 @@
 
     if (st.summarized && !st.offered && N(text).split(' ').length <= 4 && /^(اه|أه|ايوه|صح|مظبوط|تقريبا|ماشي|قريب|اكيد|تمام)(\s|$)/.test(N(text))) {
       st.offered = true; st.offerUsed = true;
-      var step = ctx.step || 'اكتب في ورقة ٣ سطور عن اللي حصل النهارده، من غير ترتيب.';
       var lead = needsDoctor(st)
         ? 'اللي إنت فيه ده كبير، ومش لازم تشيله لوحدك. دكتور نفسي حقيقي هيفرق معاك، وأنا مش بديل عنه. '
         : '';
-      return { text: lead + 'ولو حابب، حاجة صغيرة واحدة: ' + step + ' تحب نجربها؟', quick: ['يلا', 'مش دلوقتي'], mode: 'offer' };
+      return { text: lead + 'تحب نكمل في حاجة تانية ولا نوقف هنا؟', quick: ['نكمل', 'نوقف هنا'], mode: 'talk' };
     }
 
     var r = reflect(st, text, emos, sit, prevEmo);
@@ -324,11 +362,17 @@
       if (dom.id === 'risk') st.pendingRisk = true;
     } else {
       q = rot(['إيه اللي نفسك تقوله ومقولتوش لحد؟', 'إيه اللي مش قادر تقوله لحد دلوقتي؟',
-        'لو الحكاية دي تتكرر، إيه اللي نفسك يتغير فيها؟'], st.used, 'deep') || 'إيه اللي في دماغك دلوقتي؟';
+        'لو الحكاية دي تتكرر، إيه اللي نفسك يتغير فيها؟', 'إيه اللي محتاج حد يسمعه منك دلوقتي؟',
+        'إيه أصعب حاجة في اللي إنت فيه دلوقتي؟'], st.used, 'deep') || 'تحب نكمل في حاجة تانية؟';
     }
     if (!r && !q) return base;
     var out = [r, q].filter(Boolean).join(' ');
-    return { text: style(oneQuestion(out)), quick: null, mode: 'talk' };
+    out = style(oneQuestion(out));
+    if (parrots(out, text)) {
+      var fb = OBS[(emos[0] || st.emos[st.emos.length - 1] || '')] || ['فاهم اللي بتقوله.'];
+      out = style(oneQuestion(fb[0] + ' ' + q));
+    }
+    return { text: out, quick: null, mode: 'talk' };
   }
 
   function pictureOf(sid) {
@@ -352,15 +396,24 @@
       var base = engine.replyTo(text, ctx);
       if (!base) return base;
       var sid = ctx.sessionId || 'default';
-      if (base.mode === 'offer' || base.mode === 'step') {
-        var sx = STATE[sid];
-        if (!sx || !sx.offered) base = { text: '', mode: 'talk' };
-        else if (base.mode === 'offer' && sx.offerUsed) base = { text: '', mode: 'talk' };
-      }
+      if (base.mode === 'offer' || base.mode === 'step') base = { text: '', mode: 'talk' };
       if (base.mode !== 'talk') return base;
       var t = String(text || '').trim();
       if (!t) return base;
       var st0 = STATE[sid];
+      if (st0 && st0.pendingRisk) {
+        st0.pendingRisk = false;
+        var a0 = N(t);
+        if (/^(اه|أه|ايوه|ايوا|اكيد|مره|فكرت|حاولت|بحس|ساعات)(\s|$)/.test(a0)) {
+          st0.picture.risk = trim(t, 14);
+          return { text: 'ده مهم جدًا، ومش هسيبه يعدي. إنت مش لوحدك فيه. كلم ١٦٣٢٨ دلوقتي، مجاني وشغال ٢٤ ساعة. وإحنا هنا كمان: إيه اللي بيخلي الفكرة دي تيجي؟', quick: ['هكلم', 'مش دلوقتي'], mode: 'check' };
+        }
+        if (/(مش عارف|مش متأكد|ممكن|خايف من نفسي)/.test(a0)) {
+          st0.picture.risk = 'مش متأكد';
+          return { text: 'مش لازم تكون متأكد. بس لو فيه لحظة حسيت إنك مش ضامن نفسك، كلم ١٦٣٢٨ حالًا. إيه أكتر حاجة بتقرّبك من الإحساس ده؟', quick: ['هكلم', 'مش دلوقتي'], mode: 'check' };
+        }
+        st0.picture.risk = 'لأ';
+      }
       var words = N(t).split(' ').filter(Boolean).length;
       if (words <= 2 && t.length < 14) {
         if (!st0 || !st0.turns) return base;
