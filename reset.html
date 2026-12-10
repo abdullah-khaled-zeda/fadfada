@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فضفضة — استرجاع كلمة السر</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#fdfcfb;color:#2b2b2b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:420px;margin:0 auto;padding:26px 18px}
+h1{font-size:19px;margin:0 0 6px}
+p{color:#6b6b6b;font-size:14px;margin:0 0 16px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #e6e2dd;border-radius:12px;margin-bottom:10px;direction:ltr;text-align:left}
+button{font:inherit;padding:12px 16px;border-radius:12px;border:1px solid #e6e2dd;background:#fff;cursor:pointer}
+button.p{background:#3d6b5f;color:#fff;border-color:#3d6b5f;width:100%}
+.msg{font-size:13.5px;min-height:20px;margin:8px 0}
+.ok{color:#2f6b4f}.err{color:#a33}
+</style>
+</head>
+<body>
+<main>
+  <h1>فضفضة — كلمة السر</h1>
+  <section id="ask">
+    <p>اكتب إيميلك، وهنبعتلك لينك تعمل بيه كلمة سر جديدة.</p>
+    <input id="mail" type="email" placeholder="الإيميل" autocomplete="email">
+    <div class="msg" id="m1"></div>
+    <button class="p" id="send">ابعت اللينك</button>
+  </section>
+  <section id="set" hidden>
+    <p>اكتب كلمة السر الجديدة.</p>
+    <input id="pw" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+    <input id="pw2" type="password" placeholder="تاني مرة" autocomplete="new-password">
+    <div class="msg" id="m2"></div>
+    <button class="p" id="save">احفظ</button>
+  </section>
+</main>
+<script src="supa.js"></script>
+<script>
+(function () {
+  var C = window.FAD_SUPA, $ = function (i) { return document.getElementById(i); };
+  var hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  var tok = hash.get('access_token');
+  if (tok && (hash.get('type') === 'recovery' || hash.get('type') === 'invite')) {
+    $('ask').hidden = true; $('set').hidden = false;
+    history.replaceState(null, '', location.pathname);
+  }
+  $('send').onclick = function () {
+    var e = $('mail').value.trim();
+    if (!e) { $('m1').className = 'msg err'; $('m1').textContent = 'اكتب الإيميل.'; return; }
+    $('m1').className = 'msg'; $('m1').textContent = 'بيبعت…';
+    fetch(C.url + '/auth/v1/recover', {
+      method: 'POST', headers: { apikey: C.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: e, redirect_to: location.origin + location.pathname })
+    }).then(function (r) {
+      $('m1').className = 'msg ok';
+      $('m1').textContent = r.ok ? 'بص على إيميلك، اللينك جواه.' : 'حصلت مشكلة. جرب تاني.';
+    }).catch(function () { $('m1').className = 'msg err'; $('m1').textContent = 'النت قطع.'; });
+  };
+  $('save').onclick = function () {
+    var p = $('pw').value, p2 = $('pw2').value;
+    if (p.length < 6) { $('m2').className = 'msg err'; $('m2').textContent = 'كلمة السر قصيرة.'; return; }
+    if (p !== p2) { $('m2').className = 'msg err'; $('m2').textContent = 'الكلمتين مش زي بعض.'; return; }
+    $('m2').className = 'msg'; $('m2').textContent = 'بيحفظ…';
+    fetch(C.url + '/auth/v1/user', {
+      method: 'PUT', headers: { apikey: C.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ password: p })
+    }).then(function (r) {
+      if (!r.ok) { $('m2').className = 'msg err'; $('m2').textContent = 'مش عارف أحفظ. اللينك ممكن يكون انتهى.'; return; }
+      $('m2').className = 'msg ok';
+      $('m2').textContent = 'تمام، كلمة السر اتغيرت.';
+      $('save').hidden = true;
+      var a = document.createElement('a');
+      a.href = 'owner.html'; a.textContent = 'روح للوحة المالك';
+      a.style.cssText = 'display:inline-block;margin-top:6px;color:#3d6b5f';
+      $('m2').appendChild(document.createElement('br')); $('m2').appendChild(a);
+    }).catch(function () { $('m2').className = 'msg err'; $('m2').textContent = 'النت قطع.'; });
+  };
+})();
+</script>
+</body>
+</html>
