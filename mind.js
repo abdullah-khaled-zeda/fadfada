@@ -65,7 +65,7 @@
   /* ================= التفاصيل ================= */
   var ROLES = ['مديري', 'مديرتي', 'صاحبي', 'صاحبتي', 'اخويا', 'اختي', 'امي', 'ابويا', 'بابا', 'ماما',
     'مراتي', 'جوزي', 'ابني', 'بنتي', 'خطيبتي', 'خطيبي', 'زميلي', 'زميلتي', 'جارنا', 'ابن خالتي', 'ابن عمي', 'شيخي', 'استاذي'];
-  var NOTNAME = ['الشغل', 'البيت', 'الجامعة', 'الناس', 'صحابي', 'اهلي', 'المدير', 'النهارده', 'امبارح', 'الموضوع',
+  var NOTNAME = ['اسمه', 'اسمها', 'اسمو', 'باسم', 'الشغل', 'البيت', 'الجامعة', 'الناس', 'صحابي', 'اهلي', 'المدير', 'النهارده', 'امبارح', 'الموضوع',
     'الدنيا', 'حاجه', 'كده', 'بابا', 'ماما', 'فلوس', 'شغل', 'مش', 'انا', 'هو', 'هي', 'كل', 'حد', 'مره', 'اللي', 'علي', 'معاه', 'بشكل'];
   var VERBISH = /^(بي|بت|هي|هو|مش|قال|قول|راح|جيت|كان|بقى|بقيت|عمل|بيعمل|عايز|لسه|كمان|بردو|بعد|مفيش)/;
   function personOf(text) {
@@ -131,7 +131,7 @@
     { id: 'network', ask: function () { return ['فيه حد قريب منك يعرف بالحكاية دي؟', 'مين أقرب حد ليك دلوقتي؟']; } },
     { id: 'helps', ask: function () { return ['إيه اللي بيخفف عنك شوية دلوقتي؟', 'فيه حاجة بتريحك لو عملتها؟']; } },
     { id: 'tried', ask: function () { return ['جربت حاجة عشان الموضوع ده؟', 'عملت إيه من نفسك لحد دلوقتي؟']; } },
-    { id: 'risk', ask: function () { return ['سؤال مهم ومباشر: فيه وقت حسيت إنك عايز تأذي نفسك؟']; } }
+    { id: 'risk', ask: function () { return ['سؤال مباشر ومهم، ومش هلف حوله: فيه وقت حسيت إنك عايز تأذي نفسك؟']; } }
   ];
 
   function rot(list, used, key) {
@@ -200,7 +200,8 @@
     if (sit) {
       var q = rot(['«' + sit + '» — سامعك.', 'يعني «' + sit + '».', '«' + sit + '».',
         'سامع «' + sit + '».', '«' + sit + '» — الكلام ده واصلني.', '«' + sit + '» — وده مش كلام سهل تقوله.',
-        '«' + sit + '». تمام، سامعك.'], used, 'rq');
+        '«' + sit + '».', 'فاهم. «' + sit + '».', '«' + sit + '» — ماشي، وصلني.',
+        '«' + sit + '». خد وقتك، أنا معاك.'], used, 'rq');
       if (q) return q;
     }
     if (newEmo) {
@@ -230,7 +231,7 @@
     var val = trim(text, 14);
     if (N(text).split(' ').length > 16) { st.lastDomain = null; return; }
     if (id === 'intensity') {
-      var m = digits(t).match(/(\d{1,2})/);
+      var m = /(\d{1,2})/.test(digits(t)) && !/(شهر|سنه|سنة|اسبوع|يوم|ساعه|ساعة|دقيقه)/.test(t) ? digits(t).match(/(\d{1,2})/) : null;
       if (m) st.picture.intensity = parseInt(m[1], 10);
       else if (/(كتير|جدا|اوي|شديد)/.test(t)) st.picture.intensity = 9;
       else if (/(متوسط|عادي|شويه)/.test(t)) st.picture.intensity = 5;
@@ -298,8 +299,8 @@
     }
     if (!st.key && key) st.key = key;
 
-    if (st.summarized && !st.offered && /^(اه|أه|ايوه|صح|مظبوط|تقريبا|ماشي|قريب|اكيد|تمام)(\s|$)/.test(N(text))) {
-      st.offered = true;
+    if (st.summarized && !st.offered && N(text).split(' ').length <= 4 && /^(اه|أه|ايوه|صح|مظبوط|تقريبا|ماشي|قريب|اكيد|تمام)(\s|$)/.test(N(text))) {
+      st.offered = true; st.offerUsed = true;
       var step = ctx.step || 'اكتب في ورقة ٣ سطور عن اللي حصل النهارده، من غير ترتيب.';
       var lead = needsDoctor(st)
         ? 'اللي إنت فيه ده كبير، ومش لازم تشيله لوحدك. دكتور نفسي حقيقي هيفرق معاك، وأنا مش بديل عنه. '
@@ -351,9 +352,10 @@
       var base = engine.replyTo(text, ctx);
       if (!base) return base;
       var sid = ctx.sessionId || 'default';
-      if (base.mode === 'offer') {
+      if (base.mode === 'offer' || base.mode === 'step') {
         var sx = STATE[sid];
         if (!sx || !sx.offered) base = { text: '', mode: 'talk' };
+        else if (base.mode === 'offer' && sx.offerUsed) base = { text: '', mode: 'talk' };
       }
       if (base.mode !== 'talk') return base;
       var t = String(text || '').trim();
