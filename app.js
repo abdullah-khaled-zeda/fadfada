@@ -163,6 +163,20 @@
     renderChat();
   }
 
+  function offerCalm(ans) {
+    if (!window.FadGames || ans.mode !== 'talk') return;
+    var s = current(); if (!s) return;
+    var tense = ['تاعب', 'مضايق', 'مخنوق'].indexOf(s.mood) > -1;
+    if (!tense) return;
+    if (s.turns.length < 3 || s.turns.length % 3 !== 0) return;
+    var q = $('quick');
+    var b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = 'نحاول نهدّي شوية؟';
+    b.style.gridColumn = '1 / -1';
+    b.onclick = function () { window.FadGames.open(); };
+    q.appendChild(b);
+  }
+
   function quickReplies(list) {
     var q = $('quick');
     q.innerHTML = '';
@@ -201,6 +215,7 @@
       if (link) addTurn({ who: 'you', text: link, ts: Date.now(), tag: 'memory' });
       addTurn({ who: 'you', text: finalAnswer.text, ts: Date.now(), tag: finalAnswer.mode === 'talk' ? undefined : finalAnswer.mode });
       quickReplies(finalAnswer.quick);
+      offerCalm(finalAnswer);
     }
     if (!useAI || !window.FAD_SUPA) {
       setTimeout(function () { finish(localAnswer); }, 900);
