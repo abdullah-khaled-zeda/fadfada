@@ -93,6 +93,10 @@
         seenStories[s.sid] = 1;
         rest('stories', { method: 'POST', body: { id: s.sid, user_id: uid, mood: s.mood || null, started_at: new Date(s.started).toISOString(), updated_at: new Date().toISOString() } });
       }
+      if (s.picture && s.pictureJson !== JSON.stringify(s.picture)) {
+        s.pictureJson = JSON.stringify(s.picture);
+        rest('stories?id=eq.' + s.sid, { method: 'PATCH', body: { picture: s.picture, updated_at: new Date().toISOString() } });
+      }
       (s.turns || []).forEach(function (t) {
         if (!t.tid) t.tid = uuid();
         if (!seenTurns[t.tid]) {
