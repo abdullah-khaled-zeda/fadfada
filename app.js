@@ -20,11 +20,30 @@
     { id: 'body', label: 'جسمك ونومك', words: ['نوم', 'أنام', 'انام', 'صداع', 'أكل', 'اكل', 'جسمي', 'تعبان جسمي', 'سهران'] },
     { id: 'self', label: 'إحساسك', words: ['مخنوق', 'مضايق', 'وحيد', 'لوحدي', 'زهقت', 'زهقان', 'قلقان', 'خايف'] }
   ];
+  function wordsOf(text) {
+    var parts = String(text || '').split(/[^\u0621-\u064A\u0660-\u0669]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (!w) continue;
+      out.push(w);
+      if (w.indexOf('ال') === 0 && w.length > 3) out.push(w.slice(2));
+    }
+    return out;
+  }
   function topicOf(text) {
-    var t = String(text || '');
+    var toks = wordsOf(text);
+    if (!toks.length) return null;
     for (var i = 0; i < TOPICS.length; i++) {
       var w = TOPICS[i].words;
-      for (var j = 0; j < w.length; j++) if (t.indexOf(w[j]) >= 0) return TOPICS[i];
+      for (var j = 0; j < w.length; j++) {
+        var key = w[j];
+        for (var k = 0; k < toks.length; k++) {
+          var tok = toks[k];
+          if (tok === key) return TOPICS[i];
+          if (key.length >= 4 && tok.indexOf(key) === 0) return TOPICS[i];
+        }
+      }
     }
     return null;
   }
@@ -47,7 +66,7 @@
     if (!tp) return null;
     var counts = topicCounts(s);
     var n = counts[tp.id] || 0;
-    if (!n) return null;
+    if (n < 2) return null;
     if (s) s.linked = true;
     var lines = [
       'الحكاية مع ' + tp.label + ' مش جديدة عليّا، وهي لسه واخدة منك.',
@@ -167,8 +186,20 @@
 
 
   var BAD = /(دي المرة|المرة\s*[0-9٠-٩]+|نفس الحكاية بتتكرر|بتتكرر مع)/;
+  function fixLatin(text) {
+    var t = String(text || '');
+    var prev;
+    do {
+      prev = t;
+      t = t.replace(/([\u0621-\u064A])[A-Za-z]+(?=[\u0621-\u064A])/g, '$1');
+    } while (t !== prev);
+    t = t.replace(/[\u0621-\u064A][A-Za-z](?=$|[\s،.!؟])/g, function (m) { return m.charAt(0); });
+    return t.replace(/(^|[\s،.!؟])[A-Za-z](?=$|[\s،.!؟])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
+  }
   function cleanReply(text) {
-    if (!text || !BAD.test(text)) return text;
+    if (!text) return text;
+    text = fixLatin(text);
+    if (!BAD.test(text)) return text;
     var parts = String(text).split(/(?<=[.!؟\n])/);
     var keep = parts.filter(function (s) { return !BAD.test(s); });
     var out = keep.join('').trim();
