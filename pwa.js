@@ -23,7 +23,7 @@
     b.id = 'installBtn';
     b.type = 'button';
     b.textContent = 'ثبت التطبيق';
-    b.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;' +
+    b.style.cssText = 'position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:60;' +
       'font:inherit;font-size:14px;padding:10px 18px;border-radius:999px;border:1px solid #3d6b5f;' +
       'background:#3d6b5f;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)';
     b.onclick = function () {
