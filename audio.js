@@ -3,6 +3,7 @@
   var KEY = 'fad_audio_v1';
   var S = { rain: false, sea: false, piano: false, tts: false, blips: false, vibrate: true };
   try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  S.tts = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   var ctx = null, nodes = {}, pianoTimer = null, speaking = false;
@@ -156,7 +157,7 @@
     panel.appendChild(row('rain', 'مطر'));
     panel.appendChild(row('sea', 'بحر'));
     panel.appendChild(row('piano', 'بيانو هادي'));
-    panel.appendChild(row('tts', 'اقرأ الرد بصوت'));
+
     panel.appendChild(row('blips', 'أصوات خفيفة'));
     panel.appendChild(row('vibrate', 'اهتزاز خفيف'));
     btn.onclick = function () { panel.classList.toggle('on'); };
@@ -176,7 +177,7 @@
           Array.prototype.forEach.call(m.addedNodes || [], function (n) {
             if (n.nodeType !== 1) return;
             var b = n.querySelector ? n.querySelector('.b.you') : null;
-            if (b && !b.classList.contains('typing')) { blip(520); speak(b.textContent); }
+            if (b && !b.classList.contains('typing')) { blip(520); }
           });
         });
       }).observe(log, { childList: true });
