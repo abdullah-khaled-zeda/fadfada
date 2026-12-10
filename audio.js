@@ -113,12 +113,20 @@
   css.textContent = '.b{animation:fadIn .25s ease both}@keyframes fadIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
     '#fad-audio-btn{position:fixed;bottom:88px;left:14px;z-index:60;width:44px;height:44px;border-radius:50%;border:none;' +
     'background:#2f6b5f;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}' +
-    '#fad-audio-panel{position:fixed;bottom:140px;left:14px;z-index:61;background:#fff;border:1px solid #e3ded5;border-radius:14px;' +
-    'padding:12px;box-shadow:0 6px 22px rgba(0,0,0,.14);font-family:inherit;min-width:210px;display:none}' +
+    '#fad-audio-panel{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-top:1px solid #e3ded5;' +
+    'border-radius:18px 18px 0 0;padding:16px 18px 22px;box-shadow:0 -6px 22px rgba(0,0,0,.14);font-family:inherit;display:none;' +
+    'max-height:70vh;overflow:auto}' +
     '#fad-audio-panel.on{display:block}' +
+    '#fad-audio-panel .grab{width:44px;height:4px;border-radius:2px;background:#ddd6c9;margin:0 auto 10px}' +
     '#fad-audio-panel h4{margin:0 0 8px;font-size:14px;color:#2f6b5f}' +
     '#fad-audio-panel label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:7px 0;color:#333}' +
-    '#fad-audio-panel input{width:18px;height:18px}';
+    '#fad-audio-panel input{width:18px;height:18px}' +
+    '#fad-music{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:center;gap:8px;padding:8px 12px;' +
+    'background:#f6f2ea;border-top:1px solid #e3ded5;font-family:inherit;font-size:12px;color:#333}' +
+    '#fad-music #fad-yt{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}' +
+    '#fad-music button{border:1px solid #cfc7b8;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}' +
+    '#fad-music #fad-m-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    'body{padding-bottom:56px}';
   document.head.appendChild(css);
 
   function row(key, label) {
@@ -142,6 +150,7 @@
     btn.id = 'fad-audio-btn'; btn.type = 'button'; btn.textContent = '♪'; btn.setAttribute('aria-label', 'الأصوات');
     var panel = document.createElement('div');
     panel.id = 'fad-audio-panel';
+    var grab = document.createElement('div'); grab.className = 'grab'; panel.appendChild(grab);
     var h = document.createElement('h4'); h.textContent = 'الأصوات'; panel.appendChild(h);
     panel.appendChild(row('rain', 'مطر'));
     panel.appendChild(row('sea', 'بحر'));
