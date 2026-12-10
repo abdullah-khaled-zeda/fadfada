@@ -111,7 +111,8 @@
   /* ---------- واجهة الإعدادات ---------- */
   var css = document.createElement('style');
   css.textContent = '.b{animation:fadIn .25s ease both}@keyframes fadIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
-    '#fad-audio-btn{position:fixed;bottom:88px;left:14px;z-index:60;width:44px;height:44px;border-radius:50%;border:none;' +
+    '#fad-audio-btn{' + 'flex:0 0 auto;width:36px;height:36px;border-radius:999px;border:1px solid #eae9ea;background:#f4efec;color:#251f21;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0' + '}' +
+    '#fad-audio-btn.old{' +
     'background:#2f6b5f;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}' +
     '#fad-audio-panel{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-top:1px solid #e3ded5;' +
     'border-radius:18px 18px 0 0;padding:16px 18px 22px;box-shadow:0 -6px 22px rgba(0,0,0,.14);font-family:inherit;display:none;' +
@@ -159,7 +160,8 @@
     panel.appendChild(row('blips', 'أصوات خفيفة'));
     panel.appendChild(row('vibrate', 'اهتزاز خفيف'));
     btn.onclick = function () { panel.classList.toggle('on'); };
-    document.body.appendChild(btn); document.body.appendChild(panel);
+    var host = document.querySelector('#v-chat .head span:last-child') || document.querySelector('#v-chat .head') || document.body;
+  host.appendChild(btn); document.body.appendChild(panel);
 
     // تشغيل المفضل المحفوظ بعد أول لمسة
     if (S.rain) startRain();
