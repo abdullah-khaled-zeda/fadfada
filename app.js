@@ -20,7 +20,6 @@
     { id: 'body', label: 'جسمك ونومك', words: ['نوم', 'أنام', 'انام', 'صداع', 'أكل', 'اكل', 'جسمي', 'تعبان جسمي', 'سهران'] },
     { id: 'self', label: 'إحساسك', words: ['مخنوق', 'مضايق', 'وحيد', 'لوحدي', 'زهقت', 'زهقان', 'قلقان', 'خايف'] }
   ];
-  var ORD = ['', '', 'تاني مرة', 'تالت مرة', 'رابع مرة', 'خامس مرة'];
   function topicOf(text) {
     var t = String(text || '');
     for (var i = 0; i < TOPICS.length; i++) {
@@ -50,8 +49,11 @@
     var n = counts[tp.id] || 0;
     if (!n) return null;
     if (s) s.linked = true;
-    var times = ORD[n + 1] || ('المرة ' + (n + 1));
-    return 'نفس الحكاية بتتكرر مع ' + tp.label + ' — دي ' + times + ' تحكي عنها.';
+    var lines = [
+      'الحكاية مع ' + tp.label + ' مش جديدة عليّا، وهي لسه واخدة منك.',
+      'إحنا كنا قربنا من ' + tp.label + ' قبل كده، ولسه في حاجة هناك مخلصتش.'
+    ];
+    return lines[n % lines.length];
   }
 
   var data = load();
@@ -163,12 +165,24 @@
     renderChat();
   }
 
+
+  var BAD = /(دي المرة|المرة\s*[0-9٠-٩]+|نفس الحكاية بتتكرر|بتتكرر مع)/;
+  function cleanReply(text) {
+    if (!text || !BAD.test(text)) return text;
+    var parts = String(text).split(/(?<=[.!؟\n])/);
+    var keep = parts.filter(function (s) { return !BAD.test(s); });
+    var out = keep.join('').trim();
+    return out || '';
+  }
+
   function offerCalm(ans) {
     if (!window.FadGames || ans.mode !== 'talk') return;
     var s = current(); if (!s) return;
+    if (s.calmOffered) return;
     var tense = ['تاعب', 'مضايق', 'مخنوق'].indexOf(s.mood) > -1;
-    if (!tense) return;
-    if (s.turns.length < 3 || s.turns.length % 3 !== 0) return;
+    if (!tense || s.turns.length < 4) return;
+    s.calmOffered = true;
+    try { save(); } catch (e) {}
     var q = $('quick');
     var b = document.createElement('button');
     b.className = 'chip'; b.type = 'button'; b.textContent = 'نحاول نهدّي شوية؟';
@@ -213,7 +227,8 @@
       typing = false;
       pending = finalAnswer.mode === 'check' ? 'check' : finalAnswer.mode === 'offer' ? 'offer' : finalAnswer.mode === 'step' ? 'step' : null;
       if (link) addTurn({ who: 'you', text: link, ts: Date.now(), tag: 'memory' });
-      addTurn({ who: 'you', text: finalAnswer.text, ts: Date.now(), tag: finalAnswer.mode === 'talk' ? undefined : finalAnswer.mode });
+      var safeText = cleanReply(finalAnswer.text) || (localAnswer && cleanReply(localAnswer.text)) || 'أنا معاك. كمل اللي كنت بتقوله.';
+      addTurn({ who: 'you', text: safeText, ts: Date.now(), tag: finalAnswer.mode === 'talk' ? undefined : finalAnswer.mode });
       quickReplies(finalAnswer.quick);
       offerCalm(finalAnswer);
     }
