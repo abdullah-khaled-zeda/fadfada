@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فضفضة — لوحة المالك</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#2b2b2b;--mut:#6b6b6b;--line:#e7e2dc;--bg:#fdfcfb;--acc:#3d6b5f;--risk:#a33;--riskbg:#fff4f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+header{padding:18px 16px 0;max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.mut{color:var(--mut);font-size:13px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+input,button{font:inherit}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+input.ltr{direction:ltr;text-align:left}
+button{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.err{color:var(--risk);font-size:13px;min-height:18px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:200px;margin:0}
+.story{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:#fff}
+.story.risk{border-color:#f0c8c0;background:var(--riskbg)}
+.story .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:8px}
+.badge{background:var(--risk);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+.badge.ok{background:#eef2f0;color:#3d6b5f}
+.turn{margin:6px 0;padding:9px 11px;border-radius:12px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.turn.user{background:#eef4f2}
+.turn.app{background:#f7f5f2}
+.turn .who{display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة المالك — فضفضة</h1>
+  <p class="mut">كل الحكايات. الدخول للمالك بس، والصلاحية بتتأكد في قاعدة البيانات.</p>
+</header>
+<main>
+  <section id="login" class="card">
+    <div id="loginform">
+      <p class="mut" style="margin-top:0">ادخل بإيميل المالك.</p>
+      <input id="m" class="ltr" type="email" placeholder="email" autocomplete="email">
+      <input id="p" class="ltr" type="password" placeholder="password" autocomplete="current-password">
+      <div class="err" id="e"></div>
+      <button class="p" id="go">دخول</button>
+    </div>
+  </section>
+
+  <section id="panel" class="hide">
+    <div class="tools">
+      <input id="q" placeholder="دور في النص أو الإيميل…">
+      <button id="onlyrisk">فيه خطر بس</button>
+      <button id="out">خروج</button>
+    </div>
+    <p class="mut" id="count"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<script src="supa.js"></script>
+<script>
+(function () {
+  var C = window.FAD_SUPA, AK = 'fadfada.owner';
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { tok: null, uid: null, profiles: {}, stories: [], turns: [], onlyRisk: false, q: '' };
+
+  function load() { try { return JSON.parse(localStorage.getItem(AK) || 'null'); } catch (e) { return null; } }
+  function save(a) { if (a) localStorage.setItem(AK, JSON.stringify(a)); else localStorage.removeItem(AK); }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { apikey: C.key, 'Content-Type': 'application/json' };
+    if (st.tok) h.Authorization = 'Bearer ' + st.tok;
+    return fetch(C.url + (path.indexOf('/auth/') === 0 ? path : '/rest/v1/' + path), {
+      method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) { return r.text().then(function (t) { var j; try { j = JSON.parse(t); } catch (e) { j = t; } return { ok: r.ok, j: j }; }); });
+  }
+
+  function signIn(email, pass) {
+    return fetch(C.url + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: { apikey: C.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
+  function start(sess) {
+    st.tok = sess.access_token; st.uid = sess.user.id;
+    save({ access_token: sess.access_token, refresh_token: sess.refresh_token, user: sess.user });
+    return api('profiles?select=is_admin&id=eq.' + st.uid).then(function (res) {
+      var admin = Array.isArray(res.j) && res.j[0] && res.j[0].is_admin === true;
+      if (!admin) { save(null); st.tok = null; throw new Error('الحساب ده مش مالك.'); }
+      $('login').classList.add('hide'); $('panel').classList.remove('hide');
+      return fetchAll();
+    });
+  }
+
+  function fetchAll() {
+    return Promise.all([
+      api('profiles?select=id,email'),
+      api('stories?select=id,user_id,mood,started_at&order=started_at.desc'),
+      api('turns?select=id,story_id,who,body,risk,ts&order=ts.asc')
+    ]).then(function (r) {
+      var prof = {};
+      (Array.isArray(r[0].j) ? r[0].j : []).forEach(function (p) { prof[p.id] = p.email || ''; });
+      st.profiles = prof;
+      st.stories = Array.isArray(r[1].j) ? r[1].j : [];
+      st.turns = Array.isArray(r[2].j) ? r[2].j : [];
+      render();
+    });
+  }
+
+  function render() {
+    var byStory = {};
+    st.turns.forEach(function (t) { (byStory[t.story_id] = byStory[t.story_id] || []).push(t); });
+    var items = st.stories.map(function (s) {
+      var turns = byStory[s.id] || [];
+      var risk = turns.some(function (t) { return t.risk; });
+      return { s: s, turns: turns, risk: risk, text: turns.map(function (t) { return t.body; }).join(' ') };
+    });
+    var q = st.q.trim().toLowerCase();
+    if (q) items = items.filter(function (i) { return i.text.toLowerCase().indexOf(q) >= 0 || (st.profiles[i.s.user_id] || '').toLowerCase().indexOf(q) >= 0; });
+    if (st.onlyRisk) items = items.filter(function (i) { return i.risk; });
+    items.sort(function (a, b) { return (b.risk - a.risk) || (new Date(b.s.started_at) - new Date(a.s.started_at)); });
+
+    $('count').textContent = items.length + ' حكاية من ' + st.stories.length + ' — ' + st.turns.filter(function (t) { return t.risk; }).length + ' سطر فيه خطر';
+    var list = $('list'); list.innerHTML = '';
+    items.forEach(function (i) {
+      var d = new Date(i.s.started_at);
+      var el = document.createElement('div');
+      el.className = 'story' + (i.risk ? ' risk' : '');
+      var top = document.createElement('div');
+      top.className = 'top';
+      var who = document.createElement('span');
+      who.textContent = (st.profiles[i.s.user_id] || i.s.user_id) + ' · ' + (i.s.mood || 'من غير مزاج');
+      var when = document.createElement('span');
+      when.textContent = d.toLocaleString('ar-EG-u-nu-arab', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
+      top.appendChild(who); top.appendChild(when);
+      if (i.risk) { var b = document.createElement('span'); b.className = 'badge'; b.textContent = 'فيه خطر'; top.appendChild(b); }
+      el.appendChild(top);
+      i.turns.forEach(function (t) {
+        var p = document.createElement('div');
+        p.className = 'turn ' + (t.who === 'user' ? 'user' : 'app');
+        var w = document.createElement('span'); w.className = 'who';
+        w.textContent = t.who === 'user' ? 'المستخدم' : 'التطبيق';
+        p.appendChild(w); p.appendChild(document.createTextNode(t.body));
+        el.appendChild(p);
+      });
+      list.appendChild(el);
+    });
+  }
+
+  $('go').onclick = function () {
+    var e = $('m').value.trim(), p = $('p').value;
+    if (!e || !p) { $('e').textContent = 'اكتب الإيميل والباسورد.'; return; }
+    $('e').textContent = 'بيدخل…';
+    signIn(e, p).then(function (r) {
+      if (!r.ok) { $('e').textContent = (r.j && (r.j.error_description || r.j.msg)) || 'مش عارف أدخلك.'; return; }
+      $('e').textContent = '';
+      return start(r.j).catch(function (err) { $('e').textContent = err.message; });
+    }).catch(function () { $('e').textContent = 'النت قطع. جرب تاني.'; });
+  };
+  $('q').oninput = function () { st.q = this.value; render(); };
+  $('onlyrisk').onclick = function () { st.onlyRisk = !st.onlyRisk; this.classList.toggle('p', st.onlyRisk); render(); };
+  $('out').onclick = function () { save(null); location.reload(); };
+
+  var s = load();
+  if (s && s.access_token) { start({ access_token: s.access_token, refresh_token: s.refresh_token, user: s.user }).catch(function () {}); }
+})();
+</script>
+</body>
+</html>
