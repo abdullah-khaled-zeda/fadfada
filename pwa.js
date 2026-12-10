@@ -23,15 +23,17 @@
     b.id = 'installBtn';
     b.type = 'button';
     b.textContent = 'ثبت التطبيق';
-    b.style.cssText = 'position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:60;' +
-      'font:inherit;font-size:14px;padding:10px 18px;border-radius:999px;border:1px solid #3d6b5f;' +
-      'background:#3d6b5f;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)';
+    b.style.cssText = 'display:block;width:100%;margin:12px 0 0;' +
+      'font:inherit;font-size:16px;font-weight:600;padding:13px 18px;border-radius:16px;border:1px solid #3d6b5f;' +
+      'background:#fff;color:#3d6b5f';
     b.onclick = function () {
       if (!deferred) return;
       deferred.prompt();
       deferred.userChoice.then(function () { deferred = null; b.remove(); });
     };
-    document.body.appendChild(b);
+    var go = document.getElementById('go');
+    if (go && go.parentNode) go.parentNode.insertBefore(b, go.nextSibling);
+    else document.body.appendChild(b);
   }
   window.__install = function () { if (deferred) { deferred.prompt(); return true; } return false; };
 })();
