@@ -223,6 +223,17 @@ var FadEngine = (() => {
         best = topic;
       }
     }
+    // لو أكتر من موضوع طلعوا بنفس العدد، الأول اللي اتقال في الكلام بيكسب
+    const tied = TOPICS.filter((topic) => topic.words.filter((w) => t.includes(norm(w))).length === score && score > 0);
+    if (tied.length > 1) {
+      let firstAt = -1;
+      for (const topic of tied) {
+        for (const w of topic.words) {
+          const at = t.indexOf(norm(w));
+          if (at > -1 && (firstAt === -1 || at < firstAt)) { firstAt = at; best = topic; }
+        }
+      }
+    }
     return best;
   }
   function quote(text) {
@@ -303,7 +314,9 @@ var FadEngine = (() => {
     const turnNo = ctx.turns.filter((x) => x.who === "me").length - 1;
     const said = saidByBot(ctx.turns);
     const lastMe = [...ctx.turns].reverse().find((x) => x.who === "me");
-    const topic = (_a = topicOf(text)) != null ? _a : lastMe ? topicOf(lastMe.text) : null;
+    const ownTopic = (_a = topicOf(text)) != null ? _a : null;
+    const topic = ownTopic != null ? ownTopic : lastMe ? topicOf(lastMe.text) : null;
+    const useTopic = ownTopic != null;
     if (ctx.pending === "check") {
       const safe = isSafeAnswer(text);
       if (safe === false) return { text: CRISIS_TEXT, quick: CRISIS_QUICK, mode: "crisis" };
@@ -371,34 +384,34 @@ var FadEngine = (() => {
       return { text: "\u0643\u0648\u064A\u0633. \u0648\u0641\u064A\u0647 \u062D\u0627\u062C\u0629 \u0643\u0645\u0627\u0646 \u0648\u0631\u0627 \u0627\u0644\u0643\u0644\u0645\u0629 \u062F\u064A\u061F", quick: ["\u0644\u0623 \u062E\u0644\u0627\u0635", "\u0641\u064A\u0647"], mode: "talk" };
     }
     const q = pick(
-      topic ? topic.ask : ["\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u062D\u0635\u0644 \u0628\u0627\u0644\u0638\u0628\u0637\u061F", "\u0645\u064A\u0646 \u0643\u0627\u0646 \u0645\u0648\u062C\u0648\u062F \u0644\u0645\u0627 \u062F\u0647 \u062D\u0635\u0644\u061F", "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0646\u0641\u0633\u0643 \u062A\u0642\u0648\u0644\u0647 \u0644\u062D\u062F \u0648\u0645\u0642\u0648\u0644\u062A\u0648\u0634 \u0644\u062D\u062F\u061F", "\u0625\u0645\u062A\u0649 \u0628\u062F\u0623 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u062F\u0647\u061F", "\u0625\u064A\u0647 \u0623\u0635\u0639\u0628 \u062D\u0627\u062C\u0629 \u0641\u064A\u0647 \u062F\u0644\u0648\u0642\u062A\u064A\u061F"],
+      (topic && useTopic) ? topic.ask : ["\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u062D\u0635\u0644 \u0628\u0627\u0644\u0638\u0628\u0637\u061F", "\u0645\u064A\u0646 \u0643\u0627\u0646 \u0645\u0648\u062C\u0648\u062F \u0644\u0645\u0627 \u062F\u0647 \u062D\u0635\u0644\u061F", "\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0646\u0641\u0633\u0643 \u062A\u0642\u0648\u0644\u0647 \u0644\u062D\u062F \u0648\u0645\u0642\u0648\u0644\u062A\u0648\u0634 \u0644\u062D\u062F\u061F", "\u0625\u0645\u062A\u0649 \u0628\u062F\u0623 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u062F\u0647\u061F", "\u0625\u064A\u0647 \u0623\u0635\u0639\u0628 \u062D\u0627\u062C\u0629 \u0641\u064A\u0647 \u062F\u0644\u0648\u0642\u062A\u064A\u061F"],
       said
     );
-    if (positive && topic) {
+    if (positive && topic && useTopic) {
       const qq = quote(text);
-      return { text: (qq ? "\xAB" + qq + "\xBB \u2014 " : "") + "\u062F\u0647 \u062D\u0644\u0648\u060C \u0648\u0627\u0644\u0648\u0627\u062D\u062F \u0645\u062D\u062A\u0627\u062C \u0644\u062D\u0638\u0627\u062A \u0632\u064A \u062F\u064A. " + pick(["\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u062E\u0644\u0627\u0643 \u062A\u0648\u0635\u0644 \u0644\u0643\u062F\u0647\u061F", "\u0645\u064A\u0646 \u0623\u0648\u0644 \u062D\u062F \u0647\u062A\u0642\u0648\u0644\u0647\u061F", "\u0625\u064A\u0647 \u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629 \u062D\u0633\u064A\u062A \u0628\u064A\u0647\u0627\u061F"], said), mode: "talk" };
+      return { text: (qq ? qq + "\u060C " : "") + "\u062F\u0647 \u062D\u0644\u0648\u060C \u0648\u0627\u0644\u0648\u0627\u062D\u062F \u0645\u062D\u062A\u0627\u062C \u0644\u062D\u0638\u0627\u062A \u0632\u064A \u062F\u064A. " + pick(["\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u062E\u0644\u0627\u0643 \u062A\u0648\u0635\u0644 \u0644\u0643\u062F\u0647\u061F", "\u0645\u064A\u0646 \u0623\u0648\u0644 \u062D\u062F \u0647\u062A\u0642\u0648\u0644\u0647\u061F", "\u0625\u064A\u0647 \u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629 \u062D\u0633\u064A\u062A \u0628\u064A\u0647\u0627\u061F"], said), mode: "talk" };
     }
     if (turnNo === 0) {
       if (text.length > 120) return { text: "\u0642\u0631\u064A\u062A \u0643\u0644\u0647. \u062F\u0647 \u0643\u062A\u064A\u0631 \u0639\u0644\u0649 \u062D\u062F \u0648\u0627\u062D\u062F. \u062E\u0644\u064A\u0646\u0627 \u0646\u0645\u0633\u0643 \u062D\u0627\u062C\u0629 \u0648\u0627\u062D\u062F\u0629: " + q, mode: "talk" };
       if (feels.length) {
-        return { text: "\u0642\u0644\u062A \xAB" + feels[0] + "\xBB. " + (topic ? pick(topic.read, said) : "\u062F\u0647 \u0625\u062D\u0633\u0627\u0633 \u062A\u0642\u064A\u0644.") + " " + q, mode: "talk" };
+        return { text: "\u0642\u0644\u062A \xAB" + feels[0] + "\xBB. " + ((topic && useTopic) ? pick(topic.read, said) : "\u062F\u0647 \u0625\u062D\u0633\u0627\u0633 \u062A\u0642\u064A\u0644.") + " " + q, mode: "talk" };
       }
       return { text: (topic ? pick(topic.read, said) : "\u0637\u064A\u0628\u060C \u0633\u0627\u0645\u0639\u0643.") + " " + q, mode: "talk" };
     }
     if (turnNo === 3 && ctx.mood) {
       const qq = quote(text);
-      return { text: (qq ? "\xAB" + qq + "\xBB \u2014 " : "") + "\u0642\u0628\u0644 \u0634\u0648\u064A\u0629 \u0642\u0644\u062A\u0644\u064A \u0625\u0646\u0643 " + ctx.mood + ". \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u062F\u0647 \u0644\u0633\u0647 \u0632\u064A \u0645\u0627 \u0647\u0648\u061F", quick: ["\u0623\u0647 \u0632\u064A \u0645\u0627 \u0647\u0648", "\u0627\u062A\u063A\u064A\u0631"], mode: "talk" };
+      return { text: (qq ? qq + "\u060C " : "") + "\u0642\u0628\u0644 \u0634\u0648\u064A\u0629 \u0642\u0644\u062A\u0644\u064A \u0625\u0646\u0643 " + ctx.mood + ". \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u062F\u0647 \u0644\u0633\u0647 \u0632\u064A \u0645\u0627 \u0647\u0648\u061F", quick: ["\u0623\u0647 \u0632\u064A \u0645\u0627 \u0647\u0648", "\u0627\u062A\u063A\u064A\u0631"], mode: "talk" };
     }
-    if (turnNo > 0 && turnNo % 4 === 0) {
-      return { text: (topic ? pick(topic.read, said) : "\u0633\u0627\u0645\u0639\u0643.") + " \u062A\u062D\u0628 \u0646\u062C\u0631\u0628 \u062D\u0627\u062C\u0629 \u0635\u063A\u064A\u0631\u0629 \u062F\u0644\u0648\u0642\u062A\u064A\u061F", quick: ["\u064A\u0644\u0627", "\u0645\u0634 \u062F\u0644\u0648\u0642\u062A\u064A"], mode: "offer" };
+    if (false) {
+      return { text: ((topic && useTopic) ? pick(topic.read, said) : "\u0633\u0627\u0645\u0639\u0643.") + " \u062A\u062D\u0628 \u0646\u062C\u0631\u0628 \u062D\u0627\u062C\u0629 \u0635\u063A\u064A\u0631\u0629 \u062F\u0644\u0648\u0642\u062A\u064A\u061F", quick: ["\u064A\u0644\u0627", "\u0645\u0634 \u062F\u0644\u0648\u0642\u062A\u064A"], mode: "offer" };
     }
     const quoted = quote(text);
     if (quoted && quoted.length > 12) {
-      const line = topic ? pick(topic.read, said) : pick(PLAIN, said);
-      const forms = ["\xAB" + quoted + "\xBB \u2014 ", "\xAB" + quoted + "\xBB. ", "\xAB" + quoted + "\xBB... "];
+      const line = (topic && useTopic) ? pick(topic.read, said) : pick(PLAIN, said);
+      const forms = [quoted + "\u060C ", quoted + ". ", quoted + "\u2026 "];
       return { text: forms[turnNo % forms.length] + line + " " + q, mode: "talk" };
     }
-    return { text: (topic ? pick(topic.read, said) : "\u0633\u0627\u0645\u0639\u0643.") + " " + q, mode: "talk" };
+    return { text: ((topic && useTopic) ? pick(topic.read, said) : "\u0633\u0627\u0645\u0639\u0643.") + " " + q, mode: "talk" };
   }
   return __toCommonJS(engine2_exports);
 })();
