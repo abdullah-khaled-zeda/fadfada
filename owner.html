@@ -43,6 +43,7 @@ button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 <body>
 <header>
   <h1>لوحة المالك — فضفضة</h1>
+  <p id="usage" style="font-size:13px;color:#555;margin:4px 0 12px">استهلاك الموديل النهارده: —</p>
   <p class="mut">كل الحكايات. الدخول للمالك بس، والصلاحية بتتأكد في قاعدة البيانات.</p>
 </header>
 <main>
@@ -107,8 +108,11 @@ button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
     return Promise.all([
       api('profiles?select=id,email'),
       api('stories?select=id,user_id,mood,started_at&order=started_at.desc'),
-      api('turns?select=id,story_id,who,body,risk,ts&order=ts.asc')
+      api('turns?select=id,story_id,who,body,risk,ts&order=ts.asc'),
+      api('ai_usage?select=day,count&order=day.desc&limit=1')
     ]).then(function (r) {
+      var u = Array.isArray(r[3].j) ? r[3].j[0] : null;
+      st.usage = u || null;
       var prof = {};
       (Array.isArray(r[0].j) ? r[0].j : []).forEach(function (p) { prof[p.id] = p.email || ''; });
       st.profiles = prof;
@@ -119,6 +123,12 @@ button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
   }
 
   function render() {
+    var uEl = document.getElementById('usage');
+    if (uEl) {
+      var today = new Date().toISOString().slice(0, 10);
+      var c = st.usage && st.usage.day === today ? st.usage.count : 0;
+      uEl.textContent = 'استهلاك الموديل النهارده: ' + c + ' طلب (آخر يوم متسجل: ' + (st.usage ? st.usage.day + ' — ' + st.usage.count : 'مفيش') + ')';
+    }
     var byStory = {};
     st.turns.forEach(function (t) { (byStory[t.story_id] = byStory[t.story_id] || []).push(t); });
     var items = st.stories.map(function (s) {
