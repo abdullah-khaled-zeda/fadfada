@@ -246,7 +246,7 @@
     // لو الحالة عادية (مش خطر ولا سؤال أمان)، نجرب الموديل الحقيقي، ولو وقع نرجع للمحرك المحلي
     var localAnswer = answer;
     var useAI = answer.mode === 'talk';
-    var link = answer.mode === 'talk' ? memoryLine(text, s) : null;
+    var link = null;
     try { if (window.FadMind && FadMind.picture) s.picture = FadMind.picture(s.id); } catch (e) {}
     addTurn(turn);
     $('input').value = '';
