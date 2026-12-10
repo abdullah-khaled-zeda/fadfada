@@ -242,7 +242,8 @@
     if (!s) return;
     var turn = { who: 'me', text: text, ts: Date.now() };
     var ectx = { turns: s.turns.concat([turn]), mood: s.mood, pending: pending, sessionId: s.id };
-    var answer = (window.FadMind && FadMind.reply) ? FadMind.reply(text, ectx, FadEngine) : FadEngine.replyTo(text, ectx);
+    var risk = (window.FadEngine && FadEngine.riskLevel) ? FadEngine.riskLevel(text) : 'none';
+    var answer = (risk === 'none' && window.FadMind && FadMind.reply) ? FadMind.reply(text, ectx, FadEngine) : FadEngine.replyTo(text, ectx);
     // لو الحالة عادية (مش خطر ولا سؤال أمان)، نجرب الموديل الحقيقي، ولو وقع نرجع للمحرك المحلي
     var localAnswer = answer;
     var useAI = answer.mode === 'talk';
