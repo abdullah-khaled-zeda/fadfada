@@ -1,4 +1,4 @@
-var CACHE = 'fadfada-v28';
+var CACHE = 'fadfada-v29';
 var ASSETS = ['./', './index.html', './app.js', './audio.js', './music.js', './games.js', './engine.js', './mind.js', './cloud.js', './supa.js',
   './owner.html', './reset.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'];
