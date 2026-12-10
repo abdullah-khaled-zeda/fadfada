@@ -1,0 +1,1 @@
+window.FAD_SUPA={url:'https://zgblyodanjegydysdvya.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYmx5b2RhbmplZ3lkeXNkdnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Mjg4MDYsImV4cCI6MjExMjUwNDgwNn0.u6VsGyTRemXsyb6BwZ4zenPfl_EujQGYKRixf5dyjnk'};
