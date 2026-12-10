@@ -2,7 +2,7 @@
 (function () {
   var css = document.createElement('style');
   css.textContent =
-    '#fad-games-btn{position:fixed;bottom:88px;left:66px;z-index:60;width:44px;height:44px;border-radius:50%;border:none;background:#8a6f4a;color:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
+    '#fad-games-btn{' + 'flex:0 0 auto;width:36px;height:36px;border-radius:999px;border:1px solid #eae9ea;background:#f4efec;color:#251f21;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0' + '}' +
     '#fad-games{position:fixed;inset:0;z-index:80;background:#fbf8f2;display:none;flex-direction:column;font-family:inherit}' +
     '#fad-games.on{display:flex}' +
     '#fad-games header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e8e2d6}' +
@@ -187,7 +187,8 @@
     overlay.innerHTML = '<header><b>حاجة تهدّي</b><button type="button" id="fad-games-close">اقفل</button></header><div class="body"></div>';
     body = overlay.querySelector('.body');
     overlay.querySelector('#fad-games-close').onclick = close;
-    document.body.appendChild(btn);
+    var host = document.querySelector('#v-chat .head span:last-child') || document.querySelector('#v-chat .head') || document.body;
+    host.appendChild(btn);
     document.body.appendChild(overlay);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
