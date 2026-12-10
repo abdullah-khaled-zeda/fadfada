@@ -182,8 +182,10 @@
     var s = current();
     if (!s) return;
     var turn = { who: 'me', text: text, ts: Date.now() };
-    var answer = FadEngine.replyTo(text, { turns: s.turns.concat([turn]), mood: s.mood, pending: pending });
+    var ectx = { turns: s.turns.concat([turn]), mood: s.mood, pending: pending, sessionId: s.id };
+    var answer = (window.FadMind && FadMind.reply) ? FadMind.reply(text, ectx, FadEngine) : FadEngine.replyTo(text, ectx);
     var link = answer.mode === 'talk' ? memoryLine(text, s) : null;
+    try { if (window.FadMind && FadMind.picture) s.picture = FadMind.picture(s.id); } catch (e) {}
     addTurn(turn);
     $('input').value = '';
     $('send').disabled = true;
