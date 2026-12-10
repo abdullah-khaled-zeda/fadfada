@@ -204,7 +204,8 @@
   }
   function newState() {
     return { facts: {}, emos: [], asked: {}, used: {}, turns: 0, summarized: false, offered: false,
-      switched: false, key: '', sits: [], lastDomain: null, hiddenEmo: null, picture: {}, pendingRisk: false };
+      switched: false, key: '', sits: [], lastDomain: null, hiddenEmo: null, picture: {}, pendingRisk: false,
+      refusals: 0, quiet: false };
   }
 
   function absorb(st, text) {
@@ -348,11 +349,16 @@
 
     var r = reflect(st, text, emos, sit, prevEmo);
 
-    if (!st.summarized && st.turns >= 6 && st.turns % 5 === 0 && st.facts.what) {
+    var answered = DOMAINS.filter(function (d) { return st.asked[d.id]; }).length;
+    if (!st.summarized && st.turns >= 8 && answered >= 5 && st.turns % 4 === 0) {
       st.summarized = true;
       return { text: (r ? r + ' ' : '') + summarize(st), quick: ['أه صح', 'لأ مش بالظبط'], mode: 'talk' };
     }
 
+    if (st.quiet) {
+      var soft = reflect(st, text, emos, sit, prevEmo) || 'أنا سامعك.';
+      return { text: style(soft), quick: null, mode: 'talk' };
+    }
     var dom = nextDomain(st);
     var q = null;
     if (dom) {
@@ -414,9 +420,25 @@
         }
         st0.picture.risk = 'لأ';
       }
+      var REFUSE = /^(مافيش|مفيش|ولا حاجه|مش عارف|معرفش|مش عارفه|سيبني|مش عايز اتكلم|مش عايزه اتكلم|خلاص|بطلي|مش هقول|لا|لأ)(\s|$)/;
       var words = N(t).split(' ').filter(Boolean).length;
+      if (st0 && (REFUSE.test(N(t).trim()) && words <= 4)) {
+        st0.refusals++;
+        st0.asked.__refusal = (st0.asked.__refusal || 0) + 1;
+        if (st0.refusals === 1) {
+          return { text: rot(['خلاص، مفيش. مش لازم تفاصيل.', 'تمام، مفيش. مش هضغط عليك.'], st0.used, 'r1') +
+            ' ' + rot(['إنت دلوقتي حاسس بإيه؟', 'ودلوقتي، إحساسك إيه؟'], st0.used, 'r2'), mode: 'talk' };
+        }
+        st0.quiet = true;
+        var warm = rot(['مش لازم تقول حاجة. أنا هنا، ومش مستعجل عليك.',
+          'خلاص. مش هنحتاج نتكلم في حاجة دلوقتي. أنا موجود.',
+          'تمام. لو حبيت تحكي، أنا سامع. ولو مش حابب، ده برضو تمام.'], st0.used, 'r3') || 'أنا هنا.';
+        return { text: warm, quick: ['تحب نتكلم', 'سيبني شوية'], mode: 'talk' };
+      }
+      if (st0 && st0.quiet && words >= 6) st0.quiet = false;
       if (words <= 2 && t.length < 14) {
         if (!st0 || !st0.turns) return base;
+        st0.turns++;
         if (/^(اه|أه|ايوه|صح|مظبوط|تمام|ماشي|اكيد|قريب|مش عارف|مش متاكد|لأ|لا)(\s|$)/.test(N(t))) {
           var dom0 = nextDomain(st0);
           st0.turns++;
@@ -426,7 +448,8 @@
             if (dom0.id === 'risk') st0.pendingRisk = true;
             return { text: dom0.ask()[0], mode: 'talk' };
           }
-          var dq = rot(['إيه اللي نفسك تقوله ومقولتوش لحد؟', 'إيه اللي مش قادر تقوله لحد دلوقتي؟'], st0.used, 'deep2') || 'إيه اللي في دماغك دلوقتي؟';
+          var dq = rot(['إيه اللي نفسك تقوله ومقولتوش لحد؟', 'إيه اللي مش قادر تقوله لحد دلوقتي؟',
+            'إيه أصعب حاجة في اللي إنت فيه دلوقتي؟'], st0.used, 'deep2') || 'إيه اللي في دماغك دلوقتي؟';
           return { text: dq, mode: 'talk' };
         }
         return base;
