@@ -2,6 +2,11 @@
 <html lang="ar-EG" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فضفضة">
+<meta name="theme-color" content="#3d6b5f">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فضفضة — لوحة المالك</title>
 <meta name="robots" content="noindex,nofollow">
@@ -171,5 +176,6 @@ button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
   if (s && s.access_token) { start({ access_token: s.access_token, refresh_token: s.refresh_token, user: s.user }).catch(function () {}); }
 })();
 </script>
+<script src="pwa.js"></script>
 </body>
 </html>
