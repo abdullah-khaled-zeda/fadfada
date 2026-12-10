@@ -184,6 +184,9 @@
     var turn = { who: 'me', text: text, ts: Date.now() };
     var ectx = { turns: s.turns.concat([turn]), mood: s.mood, pending: pending, sessionId: s.id };
     var answer = (window.FadMind && FadMind.reply) ? FadMind.reply(text, ectx, FadEngine) : FadEngine.replyTo(text, ectx);
+    // لو الحالة عادية (مش خطر ولا سؤال أمان)، نجرب الموديل الحقيقي، ولو وقع نرجع للمحرك المحلي
+    var localAnswer = answer;
+    var useAI = answer.mode === 'talk';
     var link = answer.mode === 'talk' ? memoryLine(text, s) : null;
     try { if (window.FadMind && FadMind.picture) s.picture = FadMind.picture(s.id); } catch (e) {}
     addTurn(turn);
@@ -192,13 +195,41 @@
     quickReplies([]);
     typing = true;
     renderChat();
-    setTimeout(function () {
+    function finish(finalAnswer) {
       typing = false;
-      pending = answer.mode === 'check' ? 'check' : answer.mode === 'offer' ? 'offer' : answer.mode === 'step' ? 'step' : null;
+      pending = finalAnswer.mode === 'check' ? 'check' : finalAnswer.mode === 'offer' ? 'offer' : finalAnswer.mode === 'step' ? 'step' : null;
       if (link) addTurn({ who: 'you', text: link, ts: Date.now(), tag: 'memory' });
-      addTurn({ who: 'you', text: answer.text, ts: Date.now(), tag: answer.mode === 'talk' ? undefined : answer.mode });
-      quickReplies(answer.quick);
-    }, 900);
+      addTurn({ who: 'you', text: finalAnswer.text, ts: Date.now(), tag: finalAnswer.mode === 'talk' ? undefined : finalAnswer.mode });
+      quickReplies(finalAnswer.quick);
+    }
+    if (!useAI || !window.FAD_SUPA) {
+      setTimeout(function () { finish(localAnswer); }, 900);
+      return;
+    }
+    var msgs = s.turns.concat([turn]).map(function (t) { return { who: t.who, text: t.text }; });
+    var pic = null;
+    try { pic = window.FadMind && FadMind.picture ? FadMind.picture(s.id) : null; } catch (e) { pic = null; }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    fetch(window.FAD_SUPA.url + '/functions/v1/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: window.FAD_SUPA.key, Authorization: 'Bearer ' + window.FAD_SUPA.key },
+      body: JSON.stringify({ messages: msgs, picture: pic }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      clearTimeout(timer);
+      if (j && j.text) {
+        var out = { text: j.text, mode: 'talk' };
+        var qs = (j.text.match(/[؟?]/g) || []).length;
+        if (qs > 1) { var i = j.text.indexOf('؟'); out.text = j.text.slice(0, i + 1) + j.text.slice(i + 1).replace(/[؟?]/g, '،'); }
+        setTimeout(function () { finish(out); }, 500);
+      } else {
+        setTimeout(function () { finish(localAnswer); }, 500);
+      }
+    }).catch(function () {
+      clearTimeout(timer);
+      setTimeout(function () { finish(localAnswer); }, 500);
+    });
   }
 
   var input = $('input');
